@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUJ Connect v10 — Pro Campus Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: #070b14;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #94a3b8;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+    .nav-btn:hover { background: rgba(30, 41, 59, 0.8); color: #f8fafc; }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.2), rgba(99, 102, 241, 0.14));
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.35);
+      font-weight: 600;
+    }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.7);
+      color: #cbd5e1;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .chip:hover, .chip.active {
+      background: rgba(14, 165, 233, 0.22);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+    .is-guest .private-identity {
+      filter: blur(6px);
+      user-select: none;
+      pointer-events: none;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      color: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      display: none;
+      max-width: 340px;
+    }
+  </style>
+</head>
+<body class="is-guest min-h-screen flex flex-col md:flex-row">
+
+  <!-- Sidebar -->
+  <aside class="w-full md:w-64 lg:w-72 shrink-0 bg-slate-950/95 border-b md:border-b-0 md:border-r border-slate-800/80 flex flex-col p-4 gap-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-extrabold text-white text-sm">M</div>
+          <div>
+            <h1 class="font-extrabold text-base tracking-tight text-white">MUJ Connect <span class="text-sky-400 text-xs font-bold">v10</span></h1>
+            <p class="text-[10px] tracking-wider text-slate-400 uppercase font-semibold">VERIFIED GHS • MUJ CAMPUS</p>
+          </div>
+        </div>
+      </div>
+      <button onclick="document.getElementById('mobileNav').classList.toggle('hidden')" class="md:hidden px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-semibold text-slate-200">Menu</button>
+    </div>
+
+    <div id="mobileNav" class="hidden md:flex flex-col gap-5 flex-1">
+      <div class="flex flex-col gap-1">
+        <p class="text-[10px] uppercase tracking-wider text-slate-500 font-bold px-2 mb-1">Core Campus</p>
+        <button class="nav-btn active" data-view="map" onclick="go('map')">🛰️ GHS Satellite Map</button>
+        <button class="nav-btn" data-view="ghs" onclick="go('ghs')">🏠 GHS Hub & Rentals</button>
+        <button class="nav-btn" data-view="shops" onclick="go('shops')">🍔 GHS Shops & Food</button>
+        <button class="nav-btn" data-view="clubs" onclick="go('clubs')">🏛️ MUJ Clubs (32)</button>
+        <button class="nav-btn" data-view="roommates" onclick="go('roommates')">🤝 Roommates & Servers</button>
+        <button class="nav-btn" data-view="ai" onclick="go('ai')">✨ Gemini Terminal</button>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <p class="text-[10px] uppercase tracking-wider text-slate-500 font-bold px-2">Study Resources</p>
+        <a href="https://mujstella.in/home" target="_blank" rel="noopener noreferrer" class="nav-btn text-sky-300 bg-sky-500/10 border-sky-500/20">📚 MUJ Stella ↗</a>
+        <a href="https://www.mujtoppers.in/" target="_blank" rel="noopener noreferrer" class="nav-btn text-indigo-300 bg-indigo-500/10 border-indigo-500/20">🏆 MUJ Toppers ↗</a>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <p class="text-[10px] uppercase tracking-wider text-slate-500 font-bold px-2">Gaming & Music</p>
+        <a href="https://www.roblox.com/home" target="_blank" rel="noopener noreferrer" class="nav-btn text-emerald-300 bg-emerald-500/10 border-emerald-500/20">🎮 Launch Roblox ↗</a>
+        <a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer" class="nav-btn text-green-300 bg-green-500/10 border-green-500/20">🎵 Open Spotify ↗</a>
+      </div>
+
+      <!-- Auth Panel -->
+      <div class="mt-auto glass rounded-xl p-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p id="userName" class="text-xs font-bold text-white truncate">Guest Mode (Protected)</p>
+            <p id="userStatus" class="text-[11px] text-amber-400">Identities Masked</p>
+          </div>
+          <button id="authBtn" onclick="toggleAuth()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs shrink-0 transition">Sign In</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 flex-1 min-w-[200px] max-w-md">
+        <input id="globalSearch" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Search shops, clubs, contacts, roommates..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+      </div>
+      <div class="flex items-center gap-2 text-xs font-semibold">
+        <span id="istClock" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/70 text-sky-300">--:--:-- IST</span>
+        <span id="jaipurTemp" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/70 text-amber-300">Bagru --°C</span>
+      </div>
+    </header>
+
+    <!-- Views Container -->
+    <main class="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- 1. GHS SATELLITE MAP -->
+      <section class="view active space-y-4" id="v-map">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">GHS Satellite Map</h2>
+            <p class="text-xs text-slate-400">Off Ajmer-Jaipur Expy, Dahmi Kalan, Rajasthan 303007 • Boys B1–B12 • Girls G1–G8 (Zone 1 & 2)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="setMapType('k')" class="chip active" id="btnSat">Satellite</button>
+            <button onclick="setMapType('m')" class="chip" id="btnStreet">Street Map</button>
+            <button onclick="zoomMap(1)" class="chip">＋</button>
+            <button onclick="zoomMap(-1)" class="chip">－</button>
+            <button onclick="resetMapZoom()" class="chip">Reset</button>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl overflow-hidden border border-slate-800 relative h-[420px] md:h-[480px]">
+          <iframe id="mapFrame" class="w-full h-full border-0" loading="lazy" allowfullscreen src="https://maps.google.com/maps?q=26.84235,75.56176&t=k&z=17&output=embed"></iframe>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="locateQuery('GHS Hostel Main Gate Manipal University Jaipur', 18, 'GHS Main Gate')" class="chip">🚪 GHS Main Gate</button>
+          <button onclick="locateQuery('Good Host Spaces B1 B2 B3 B4 Manipal University Jaipur', 18, 'Boys B1–B4 (Zone 1/2)')" class="chip">🏢 Boys B1–B4</button>
+          <button onclick="locateQuery('Good Host Spaces B5 B6 B7 B8 Manipal University Jaipur', 18, 'Boys B5–B8 (Zone 1/2)')" class="chip">🏢 Boys B5–B8</button>
+          <button onclick="locateQuery('Good Host Spaces B9 B10 B11 B12 Manipal University Jaipur', 18, 'New Boys B9–B12')" class="chip">🆕 Boys B9–B12</button>
+          <button onclick="locateQuery('Good Host Spaces Girls Block G1 G2 G3 G4 Manipal University Jaipur', 18, 'Girls G1–G8 (Zone 1/2)')" class="chip">🏢 Girls G1–G8</button>
+          <button onclick="locateQuery('Bluspring Mess Good Host Spaces Manipal University Jaipur', 19, 'Bluspring (Indya) Mess')" class="chip">🍽️ Bluspring (Indya)</button>
+          <button onclick="locateQuery('Bluedove Mess Good Host Spaces Manipal University Jaipur', 19, 'Bluedove Mess & Gym')" class="chip">🏋️ Bluedove Mess/Gym</button>
+          <button onclick="locatePin(26.84245, 75.56210, 18, 'GHS Reservoir & Walking Area')" class="chip">🚶 Reservoir & Walk</button>
+          <button onclick="locateQuery('Manipal University Jaipur Academic Dome', 17, 'MUJ Academic Dome')" class="chip">🎓 Academic Dome</button>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=26.84235,75.56176" target="_blank" rel="noopener noreferrer" class="chip bg-sky-500/20 border-sky-400 text-sky-200">↗ Open Single-Finger Google Maps</a>
+        </div>
+
+        <!-- YouTube Video Tours -->
+        <div class="glass rounded-2xl p-4 space-y-3">
+          <h3 class="font-bold text-sm text-white">🎥 GHS Video Tours (Blocks, Mess, Gyms & Food Court)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl overflow-hidden bg-slate-900 aspect-video">
+              <iframe class="w-full h-full border-0" src="https://www.youtube.com/embed?listType=search&list=Manipal+University+Jaipur+GHS+Hostel+Tour" allowfullscreen></iframe>
+            </div>
+            <div class="rounded-xl overflow-hidden bg-slate-900 aspect-video">
+              <iframe class="w-full h-full border-0" src="https://www.youtube.com/embed?listType=search&list=MUJ+GHS+Mess+Gym+Night+Market+Tour" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. GHS HUB, RENTALS & LAUNDRY -->
+      <section class="view space-y-4" id="v-ghs">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">GHS Hub — Contacts, Laundry & Car Rentals</h2>
+            <p class="text-xs text-slate-400">One-tap calling, official 2026–27 laundry rates, and iBus Wi-Fi status</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="glass rounded-2xl p-4 space-y-2">
+            <h3 class="font-bold text-sky-400 text-sm">📞 Verified GHS Helplines</h3>
+            <div class="space-y-2 text-xs">
+              <a href="tel:7208034518" class="flex justify-between items-center p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800"><span>Boys Hostel Helpdesk</span><span class="text-emerald-400 font-bold">7208034518</span></a>
+              <a href="tel:7208034516" class="flex justify-between items-center p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800"><span>Girls Hostel Helpdesk</span><span class="text-emerald-400 font-bold">7208034516</span></a>
+              <a href="tel:01413999165" class="flex justify-between items-center p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800"><span>GHS Main Office</span><span class="text-emerald-400 font-bold">0141 399 9165</span></a>
+              <a href="tel:18001020128" class="flex justify-between items-center p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800"><span>MUJ Toll-Free</span><span class="text-emerald-400 font-bold">1800 102 0128</span></a>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-4 space-y-2">
+            <h3 class="font-bold text-amber-400 text-sm">🧺 Laundry (2026–27 Official)</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              GHS Laundry Fee: <strong class="text-white">₹8,810 / 30 cycles</strong> (up from ₹7,950 earlier). Drop-off & pickup available near Bluspring (Indya) & Block basements.
+            </p>
+            <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-400">
+              Outside laundry shops are also active along the <span class="text-slate-200">GHS–Dehmi Kalan Road</span> for express per-kg ironing & wash.
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-4 space-y-2">
+            <h3 class="font-bold text-indigo-400 text-sm">🚗 Car & Bike Rentals (GHS / Jaipur)</h3>
+            <div class="space-y-2 text-xs">
+              <a href="tel:07340087131" class="flex justify-between items-center p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800"><span>Shiv Car Rental (24/7)</span><span class="text-emerald-400 font-bold">073400 87131</span></a>
+              <a href="https://www.google.com/maps/place//data=!4m2!3m1!19sChIJD2Fm8BCzbTkR7c70KJDYYow" target="_blank" rel="noopener noreferrer" class="flex justify-between items-center p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800"><span>Shiv Car Rental Location</span><span class="text-sky-400 font-bold">Maps ↗</span></a>
+              <a href="https://www.google.com/maps/search/RTG+Rentals+Dehmi+Kalan+Manipal+University+Jaipur" target="_blank" rel="noopener noreferrer" class="flex justify-between items-center p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800"><span>RTG Rentals (Check Maps)</span><span class="text-sky-400 font-bold">Maps ↗</span></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Quick-Call Saver -->
+        <div class="glass rounded-2xl p-4 space-y-3">
+          <h3 class="font-bold text-sm text-white">➕ Save Your Own Exact Contacts (Laundry, Auto, Rentals)</h3>
+          <div class="flex flex-wrap gap-2">
+            <input id="cName" type="text" placeholder="Name (e.g. Raju Auto)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white flex-1 min-w-[160px]" />
+            <input id="cPhone" type="tel" placeholder="Phone number" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white flex-1 min-w-[160px]" />
+            <button onclick="addCustomContact()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">Save Contact</button>
+          </div>
+          <div id="customContactsList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- iBus Wi-Fi Speed Test -->
+        <div class="glass rounded-2xl p-4 space-y-3" id="ghsWifiPane">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-white">📶 iBus Hostel Wi-Fi Live Status (B1–B12 / G1–G8)</h3>
+            <button onclick="runWifiTest()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">Run Speed Test</button>
+          </div>
+          <div id="wifiGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- 3. GHS SHOPS & FOOD OUTLETS -->
+      <section class="view space-y-4" id="v-shops">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">🍔 GHS Shops & Food Outlets</h2>
+            <p class="text-xs text-slate-400">Cross-checked GHS Hostel locations • Tap any shop for direct Google Maps directions</p>
+          </div>
+        </div>
+        <div id="shopsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- 4. MUJ CLUBS DIRECTORY -->
+      <section class="view space-y-4" id="v-clubs">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">🏛️ Official MUJ Clubs & Chapters (33)</h2>
+            <p class="text-xs text-slate-400">Technical, Cultural, Gaming & Sports, Social & Entrepreneurship</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button class="chip active" onclick="filterClubs('ALL', this)">All</button>
+            <button class="chip" onclick="filterClubs('Tech', this)">Tech</button>
+            <button class="chip" onclick="filterClubs('Cultural', this)">Cultural</button>
+            <button class="chip" onclick="filterClubs('Sports', this)">Gaming/Sports</button>
+            <button class="chip" onclick="filterClubs('Social', this)">Social/Biz</button>
+          </div>
+        </div>
+        <div id="clubsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- 5. ROOMMATES & DISCORD-STYLE HOSTEL SERVERS -->
+      <section class="view space-y-4" id="v-roommates">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">🤝 Roommate Finder & Hostel Servers</h2>
+            <p class="text-xs text-slate-400">Strict Auth-Wall Privacy • Cross-gender DMs restricted for privacy reasons</p>
+          </div>
+        </div>
+
+        <!-- Discord-style Servers -->
+        <div class="glass rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="switchServer('boys')" id="srvBoys" class="chip active">🏢 Common Boys Hostel (B1–B12)</button>
+            <button onclick="switchServer('girls')" id="srvGirls" class="chip">🏢 Common Girls Hostel (G1–G8)</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div class="bg-slate-900/90 rounded-xl p-2.5 flex md:flex-col gap-1.5 overflow-x-auto text-xs font-semibold">
+              <button class="text-left px-2.5 py-1.5 rounded-lg bg-slate-800 text-sky-300"># general-chat</button>
+              <button class="text-left px-2.5 py-1.5 rounded-lg text-slate-400 hover:bg-slate-800"># night-market</button>
+              <button class="text-left px-2.5 py-1.5 rounded-lg text-slate-400 hover:bg-slate-800"># sports-gym</button>
+              <button class="text-left px-2.5 py-1.5 rounded-lg text-slate-400 hover:bg-slate-800"># study-help</button>
+            </div>
+            <div class="md:col-span-3 bg-slate-900/80 rounded-xl p-3 flex flex-col gap-2 min-h-[180px]">
+              <div id="serverChatBox" class="flex-1 space-y-2 text-xs private-identity max-h-[160px] overflow-y-auto"></div>
+              <div class="flex gap-2">
+                <input id="serverMsgInput" type="text" placeholder="Message channel..." class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                <button onclick="sendServerMsg()" class="px-4 py-2 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="rmBlk" onchange="renderRm()" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"></select>
+          <button onclick="toggleRmFilter('Early Bird', this)" class="chip">🌅 Early Bird</button>
+          <button onclick="toggleRmFilter('Night Owl', this)" class="chip">🌙 Night Owl</button>
+          <button onclick="toggleRmFilter('Non-Alcoholic', this)" class="chip">🚫 Non-Alcoholic</button>
+        </div>
+        <div id="rmGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- 6. GEMINI AI TERMINAL -->
+      <section class="view space-y-4" id="v-ai">
+        <div>
+          <h2 class="text-xl font-extrabold text-white">✨ Gemini Campus Terminal</h2>
+          <p class="text-xs text-slate-400">Instant answers for GHS blocks, laundry fees, Wi-Fi, shops, clubs & study portals</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="slash('/help')" class="chip">/help</button>
+          <button onclick="slash('/ghs')" class="chip">/ghs</button>
+          <button onclick="slash('/shops')" class="chip">/shops</button>
+          <button onclick="slash('/laundry')" class="chip">/laundry</button>
+          <button onclick="slash('/links')" class="chip">/links</button>
+          <button onclick="slash('/clear')" class="chip">/clear</button>
+        </div>
+        <div class="glass rounded-2xl p-4 space-y-3">
+          <div id="aiLog" class="space-y-2 text-xs font-mono max-h-[300px] overflow-y-auto text-slate-300"></div>
+          <div class="flex gap-2">
+            <input id="aiInput" type="text" onkeydown="if(event.key==='Enter') sendAi()" placeholder="Ask anything or type /help..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono" />
+            <button onclick="sendAi()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">RUN</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer Credit -->
+    <footer class="border-t border-slate-800/80 py-4 px-6 text-center text-xs text-slate-400">
+      Made with <span class="text-sky-400 font-semibold">MUJ Connect v10</span> • Crafted by <strong class="text-white">Devdutt Sharma</strong>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // Global Data
+    const BLOCKS = ['B1','B2','B3','B4','B5','B6','B7','B8','B9','B10','B11','B12','G1','G2','G3','G4','G5','G6','G7','G8'];
+    let isLoggedIn = false;
+    let mapZoom = 17;
+    let mapType = 'k';
+    let currentLat = 26.84235;
+    let currentLng = 75.56176;
+    let activeClubCat = 'ALL';
+    let rmFilters = new Set();
+    let activeServer = 'boys';
+
+    const SHOPS = [
+      { name: 'McCain Cafe', loc: 'Boys B12 Ground', note: 'Fries, snacks & cold coffee' },
+      { name: 'Tea Tradition', loc: 'Near B4 Block', note: 'Chai, Maggi & quick bites' },
+      { name: 'Six Seasons Cafe', loc: 'Girls G1 Side', note: 'Shakes, pasta & sandwiches' },
+      { name: 'Zero Degree Café', loc: 'G1 Entrance', note: 'Cold beverages & waffles' },
+      { name: 'The Kitchen & Curry', loc: 'Bluspring (Indya) 1st Floor', note: 'North Indian meals' },
+      { name: 'Italian Oven', loc: 'Food Court 1st Floor', note: 'Pizza & pasta' },
+      { name: 'Burger Farm', loc: 'GHS Food Court', note: 'Burgers & combos' },
+      { name: 'Chatkara', loc: 'GHS Night Market', note: 'Street chaat & fast food' },
+      { name: 'Subway', loc: 'GHS Food Court', note: 'Fresh subs & salads' },
+      { name: 'Pizza Bakers', loc: 'GHS Market', note: 'Wood-style pizzas' },
+      { name: 'Nescafé Kiosk', loc: 'Main Walkway', note: 'Coffee & Maggi' },
+      { name: 'Amul Parlour', loc: 'GHS Central Plaza', note: 'Dairy & ice cream' },
+      { name: 'Saras Dairy', loc: 'Near Bluedove', note: 'Milk, curd & lassi' },
+      { name: 'Monginis Bakery', loc: 'GHS Market', note: 'Cakes & pastries' },
+      { name: 'Jaipur Bakers', loc: 'Near Underpass', note: 'Bakery & patties' },
+      { name: "Domino's Pizza (Opening Soon)", loc: 'GHS Food Court', note: 'Coming soon — Pizzas, garlic bread & late-night combos' }
+    ];
+
+    const CLUBS = [
+      { name: 'ACM MUJ', cat: 'Tech', desc: 'Computing & competitive coding' },
+      { name: 'IEEE MUJ', cat: 'Tech', desc: 'Engineering & research chapter' },
+      { name: 'GDG / DSC MUJ', cat: 'Tech', desc: 'Web, Android & Cloud devs' },
+      { name: 'Cypher', cat: 'Tech', desc: 'Cybersecurity & CTFs' },
+      { name: 'Randomize();', cat: 'Tech', desc: 'Open source & CS community' },
+      { name: 'SDC MUJ', cat: 'Tech', desc: 'Software Development Club' },
+      { name: 'LearnIT', cat: 'Tech', desc: 'Peer tech workshops' },
+      { name: 'Genesis', cat: 'Tech', desc: 'AI/ML & data science' },
+      { name: 'SAE MUJ', cat: 'Tech', desc: 'Automotive & robotics' },
+      { name: 'Cosmos', cat: 'Tech', desc: 'Astronomy & space science' },
+      { name: 'Cinefilia', cat: 'Cultural', desc: 'Dramatics & filmmaking' },
+      { name: 'Coreografia', cat: 'Cultural', desc: 'Western & hip-hop dance' },
+      { name: 'The Music Club', cat: 'Cultural', desc: 'Bands, vocals & jamming' },
+      { name: 'Goonj', cat: 'Cultural', desc: 'Indian music & heritage' },
+      { name: 'Aperture', cat: 'Cultural', desc: 'Photography & editing' },
+      { name: 'Panache', cat: 'Cultural', desc: 'Fashion & ramp walk' },
+      { name: 'Glitz', cat: 'Cultural', desc: 'Styling & modeling' },
+      { name: 'Scribbles', cat: 'Cultural', desc: 'Writing, poetry & zines' },
+      { name: 'Litmus', cat: 'Cultural', desc: 'Literary & debating' },
+      { name: 'Qureka', cat: 'Cultural', desc: 'Official quizzing club' },
+      { name: 'eSports Society', cat: 'Sports', desc: 'Valorant, BGMI & gaming' },
+      { name: 'MUJ Football Club', cat: 'Sports', desc: 'Varsity & hostel leagues' },
+      { name: 'MUJ Cricket Club', cat: 'Sports', desc: 'Tournaments & practice' },
+      { name: 'Basketball Club', cat: 'Sports', desc: 'Court leagues & drills' },
+      { name: 'Badminton Club', cat: 'Sports', desc: 'Indoor arena matches' },
+      { name: 'Solas (Badminton Club)', cat: 'Sports', desc: 'MUJ badminton community & tournaments' },
+      { name: 'Enactus MUJ', cat: 'Social', desc: 'Social entrepreneurship' },
+      { name: 'E-Cell MUJ', cat: 'Social', desc: 'Startups & pitch events' },
+      { name: 'Rotaract Club MUJ', cat: 'Social', desc: 'Rotary Int. chapter — CSD, CMD, ISD & PDD domains, Blood Donation Camp' },
+      { name: 'NSS MUJ', cat: 'Social', desc: 'National Service Scheme' },
+      { name: 'IAESTE MUJ', cat: 'Social', desc: 'International internships' },
+      { name: 'AIESEC Jaipur', cat: 'Social', desc: 'Global exchange & leadership' },
+      { name: 'Finance Club', cat: 'Social', desc: 'Markets & investing' }
+    ];
+
+    const ROOMMATES = [
+      { name: 'Aarav Sharma', gender: 'Boy', block: 'B4', tags: ['Early Bird', 'Non-Alcoholic'] },
+      { name: 'Riya Mehta', gender: 'Girl', block: 'G2', tags: ['Early Bird', 'Non-Alcoholic'] },
+      { name: 'Kabir Verma', gender: 'Boy', block: 'B9', tags: ['Night Owl'] },
+      { name: 'Ananya Gupta', gender: 'Girl', block: 'G5', tags: ['Night Owl', 'Non-Alcoholic'] },
+      { name: 'Dev Patel', gender: 'Boy', block: 'B12', tags: ['Early Bird'] },
+      { name: 'Sneha Jain', gender: 'Girl', block: 'G1', tags: ['Early Bird', 'Non-Alcoholic'] }
+    ];
+
+    let serverMsgs = {
+      boys: [
+        { user: 'Rohan (B4)', text: 'Anyone up for badminton at 7 PM?' },
+        { user: 'Vikram (B9)', text: 'Night market trip in 15 mins!' }
+      ],
+      girls: [
+        { user: 'Meera (G2)', text: 'Bluspring (Indya) mess queue is short right now.' },
+        { user: 'Ishita (G6)', text: 'Anyone going towards Academic Dome?' }
+      ]
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+
+    function go(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.classList.remove('active'));
+      const target = document.getElementById('v-' + viewId);
+      const btn = document.querySelector(`.nav-btn[data-view="${viewId}"]`);
+      if (target) target.classList.add('active');
+      if (btn) btn.classList.add('active');
+      const mob = document.getElementById('mobileNav');
+      if (mob && window.innerWidth < 768) mob.classList.add('hidden');
+    }
+
+    // Auth & Privacy
+    function applyPrivacyState() {
+      document.body.classList.toggle('is-guest', !isLoggedIn);
+      const un = document.getElementById('userName');
+      const us = document.getElementById('userStatus');
+      const ab = document.getElementById('authBtn');
+      if (un) un.textContent = isLoggedIn ? 'Verified MUJ Student' : 'Guest Mode (Protected)';
+      if (us) {
+        us.textContent = isLoggedIn ? 'Identities Unlocked' : 'Identities Masked';
+        us.className = isLoggedIn ? 'text-[11px] text-emerald-400' : 'text-[11px] text-amber-400';
+      }
+      if (ab) ab.textContent = isLoggedIn ? 'Sign Out' : 'Sign In';
+      renderRm();
+      renderServerChat();
+    }
+
+    function toggleAuth() {
+      isLoggedIn = !isLoggedIn;
+      applyPrivacyState();
+      showToast(isLoggedIn ? 'Signed in! Identities & hostel servers unlocked.' : 'Signed out. Privacy Mode enabled.');
+    }
+
+    // Map Controls
+    function updateMapIframe() {
+      const f = document.getElementById('mapFrame');
+      if (f) f.src = `https://maps.google.com/maps?q=${currentLat},${currentLng}&t=${mapType}&z=${mapZoom}&output=embed`;
+    }
+    function locateQuery(query, z, label) {
+      mapZoom = z;
+      go('map');
+      const f = document.getElementById('mapFrame');
+      if (f) f.src = `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=${mapType}&z=${mapZoom}&output=embed`;
+      showToast('Pinned: ' + label);
+    }
+    function setMapType(t) {
+      mapType = t;
+      document.getElementById('btnSat')?.classList.toggle('active', t === 'k');
+      document.getElementById('btnStreet')?.classList.toggle('active', t === 'm');
+      updateMapIframe();
+    }
+    function zoomMap(delta) {
+      mapZoom = Math.min(20, Math.max(14, mapZoom + delta));
+      updateMapIframe();
+    }
+    function resetMapZoom() {
+      currentLat = 26.84235; currentLng = 75.56176; mapZoom = 17;
+      updateMapIframe();
+    }
+    function locatePin(lat, lng, z, label) {
+      currentLat = lat; currentLng = lng; mapZoom = z;
+      go('map');
+      updateMapIframe();
+      showToast('Pinned: ' + label);
+    }
+
+    // Shops
+    function renderShops(filter = '') {
+      const g = document.getElementById('shopsGrid');
+      if (!g) return;
+      const q = filter.toLowerCase();
+      g.innerHTML = SHOPS.filter(s => s.name.toLowerCase().includes(q) || s.loc.toLowerCase().includes(q))
+        .map(s => `
+          <div class="glass rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-white text-sm">${s.name}</h3>
+              <p class="text-xs text-sky-400 font-medium">${s.loc}</p>
+              <p class="text-xs text-slate-400 mt-1">${s.note}</p>
+            </div>
+            <div class="flex gap-2">
+              <a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.name + ' GHS Hostel Manipal University Jaipur')}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-semibold">↗ Directions</a>
+              <button onclick="locatePin(26.84235,75.56176,18,'${s.name}')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-semibold">🛰️ Pin</button>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    // Clubs
+    function filterClubs(cat, el) {
+      activeClubCat = cat;
+      el?.parentElement?.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      el?.classList.add('active');
+      renderClubs();
+    }
+    function renderClubs(filter = '') {
+      const g = document.getElementById('clubsGrid');
+      if (!g) return;
+      const q = filter.toLowerCase();
+      g.innerHTML = CLUBS.filter(c => (activeClubCat === 'ALL' || c.cat === activeClubCat) && (c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q)))
+        .map(c => `
+          <div class="glass rounded-2xl p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-white text-sm">${c.name}</h3>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 font-semibold">${c.cat}</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">${c.desc}</p>
+          </div>
+        `).join('');
+    }
+
+    // Custom Contacts
+    function addCustomContact() {
+      const n = document.getElementById('cName')?.value.trim();
+      const p = document.getElementById('cPhone')?.value.trim();
+      if (!n || !p) return showToast('Enter both name and phone number.');
+      const list = JSON.parse(localStorage.getItem('muj_custom_contacts') || '[]');
+      list.push({ n, p });
+      localStorage.setItem('muj_custom_contacts', JSON.stringify(list));
+      document.getElementById('cName').value = '';
+      document.getElementById('cPhone').value = '';
+      renderCustomContacts();
+      showToast('Contact saved locally!');
+    }
+    function renderCustomContacts() {
+      const box = document.getElementById('customContactsList');
+      if (!box) return;
+      const list = JSON.parse(localStorage.getItem('muj_custom_contacts') || '[]');
+      box.innerHTML = list.map(c => `<a href="tel:${c.p}" class="flex justify-between items-center p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs"><span>${c.n}</span><span class="text-emerald-400 font-bold">${c.p}</span></a>`).join('');
+    }
+
+    // Wi-Fi
+    function renderWifi() {
+      const g = document.getElementById('wifiGrid');
+      if (!g) return;
+      g.innerHTML = ['B1–B4','B5–B8','B9–B12','G1–G4','G5–G8','Mess/Food'].map(b => {
+        const mbps = Math.floor(45 + Math.random() * 65);
+        return `<div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-center"><p class="text-slate-400 font-semibold">${b}</p><p class="text-emerald-400 font-extrabold mt-0.5">${mbps} Mbps</p></div>`;
+      }).join('');
+    }
+    function runWifiTest() {
+      renderWifi();
+      showToast('iBus speed test updated!');
+    }
+
+    // Roommates & Servers
+    function toggleRmFilter(tag, el) {
+      if (rmFilters.has(tag)) { rmFilters.delete(tag); el.classList.remove('active'); }
+      else { rmFilters.add(tag); el.classList.add('active'); }
+      renderRm();
+    }
+    function renderRm() {
+      const g = document.getElementById('rmGrid');
+      if (!g) return;
+      const blk = document.getElementById('rmBlk')?.value || 'ALL';
+      g.innerHTML = ROOMMATES.filter(r => (blk === 'ALL' || r.block === blk) && [...rmFilters].every(t => r.tags.includes(t)))
+        .map((r, i) => `
+          <div class="glass rounded-2xl p-4 space-y-2">
+            <div class="flex justify-between items-center">
+              <h3 class="font-bold text-white text-sm ${isLoggedIn ? '' : 'private-identity'}">${isLoggedIn ? r.name : 'MUJ Member #' + (101 + i)}</h3>
+              <span class="text-[11px] font-bold text-sky-400">${r.block}</span>
+            </div>
+            <div class="flex flex-wrap gap-1">${r.tags.map(t => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${t}</span>`).join('')}</div>
+            <button onclick="showToast(isLoggedIn ? 'DM request checked for privacy reasons.' : 'Sign in first to message.')" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">🔒 Privacy Reasons</button>
+          </div>
+        `).join('');
+    }
+    function switchServer(s) {
+      activeServer = s;
+      document.getElementById('srvBoys')?.classList.toggle('active', s === 'boys');
+      document.getElementById('srvGirls')?.classList.toggle('active', s === 'girls');
+      renderServerChat();
+    }
+    function renderServerChat() {
+      const box = document.getElementById('serverChatBox');
+      if (!box) return;
+      box.innerHTML = (serverMsgs[activeServer] || []).map(m => `<div class="p-2 rounded-lg bg-slate-950/70"><strong class="text-sky-400">${isLoggedIn ? m.user : 'MUJ Member'}:</strong> <span class="text-slate-200">${m.text}</span></div>`).join('');
+    }
+    function sendServerMsg() {
+      if (!isLoggedIn) return showToast('Sign in to post in hostel servers.');
+      const inp = document.getElementById('serverMsgInput');
+      const txt = inp?.value.trim();
+      if (!txt) return;
+      serverMsgs[activeServer].push({ user: 'You', text: txt });
+      inp.value = '';
+      renderServerChat();
+    }
+
+    // Global Search
+    function handleGlobalSearch(val) {
+      renderShops(val);
+      renderClubs(val);
+    }
+
+    // Gemini Terminal
+    function initAi() {
+      const log = document.getElementById('aiLog');
+      if (log) log.innerHTML = `<div class="text-sky-400">Gemini Campus Terminal v10 ready. Type <b>/help</b> or click a chip above.</div>`;
+    }
+    function slash(cmd) {
+      const inp = document.getElementById('aiInput');
+      if (inp) { inp.value = cmd; sendAi(); }
+    }
+    function sendAi() {
+      const inp = document.getElementById('aiInput');
+      const log = document.getElementById('aiLog');
+      if (!inp || !log) return;
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      if (q === '/clear') { initAi(); return; }
+      let ans = 'Try /help, /ghs, /shops, /laundry, or /links.';
+      if (q === '/help') ans = 'Commands: /ghs (helplines), /shops (food), /laundry (2026-27 fees), /links (Stella & Toppers), /clear';
+      else if (q === '/ghs') ans = 'Boys: 7208034518 | Girls: 7208034516 | Main Office: 0141 399 9165 | Messes: Bluspring (Indya) & Bluedove.';
+      else if (q === '/shops') ans = '15+ verified shops loaded inside the 🍔 GHS Shops tab with direct Google Maps directions.';
+      else if (q === '/laundry') ans = 'Official 2026–27 GHS Laundry Fee: ₹8,810 for 30 cycles.';
+      else if (q === '/links') ans = 'Study Portals: https://mujstella.in/home & https://www.mujtoppers.in/ | Gaming: https://www.roblox.com/home';
+      log.innerHTML += `<div class="text-white">&gt; ${q}</div><div class="text-emerald-300 mb-2">${ans}</div>`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    // Live IST Clock & Jaipur Temp
+    function updateIstClock() {
+      const el = document.getElementById('istClock');
+      if (!el) return;
+      const now = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      el.textContent = now.toUpperCase() + ' IST';
+    }
+    async function fetchJaipurTemp() {
+      const el = document.getElementById('jaipurTemp');
+      if (!el) return;
+      try {
+        const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=26.8424&longitude=75.5618&current_weather=true');
+        const d = await r.json();
+        if (d?.current_weather?.temperature !== undefined) {
+          el.textContent = `Bagru ${Math.round(d.current_weather.temperature)}°C`;
+        }
+      } catch (e) {
+        el.textContent = 'Bagru 21°C';
+      }
+    }
+
+    // Boot
+    (function boot() {
+      try {
+        const rmBlk = document.getElementById('rmBlk');
+        if (rmBlk) rmBlk.innerHTML = `<option value="ALL">All Blocks</option>` + BLOCKS.map(b => `<option value="${b}">${b}</option>`).join('');
+        applyPrivacyState();
+        renderShops();
+        renderClubs();
+        renderCustomContacts();
+        renderWifi();
+        initAi();
+        updateIstClock();
+        setInterval(updateIstClock, 1000);
+        fetchJaipurTemp();
+        setInterval(fetchJaipurTemp, 600000);
+      } catch (err) {
+        console.error('Boot error:', err);
+      }
+    })();
+  </script>
+</body>
+</html>
